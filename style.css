@@ -132,8 +132,12 @@ button { font: inherit; color: inherit; }
 .foot-right { margin-left: auto; color: #708096; font-size: .76rem; }
 
 /* ---------- OYNATICI ---------- */
-#screen-player { background: #000; }
-#video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; outline: none; }
+#screen-player { background: #000; isolation: isolate; }
+#video {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
+  display: block; object-fit: contain; background: #000; outline: none;
+  -webkit-transform: translateZ(0); transform: translateZ(0);
+}
 
 .player-loading {
   position: absolute; inset: 0; z-index: 5; pointer-events: none;
@@ -159,6 +163,9 @@ button { font: inherit; color: inherit; }
 .err-title { font-size: 1.65rem; font-weight: 800; }
 .err-desc { font-size: 1.1rem; color: #c9d3e0; line-height: 1.45; max-width: 44rem; }
 .err-extra { font-size: .95rem; color: var(--accent2); }
+.err-engine { font-size: .86rem; color: var(--muted); }
+.err-engine b { color: var(--accent2); }
+.err-btn { height: 2.6rem; padding: 0 1.2rem; border-radius: .55rem; background: var(--panel2); border: 2px solid var(--accent); color: var(--accent2); font-size: .95rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .err-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.1rem; font-size: .88rem; color: var(--muted); margin-top: .5rem; }
 
 /* OSD (kanal bilgisi) */
@@ -174,6 +181,7 @@ button { font: inherit; color: inherit; }
 .osd-name { font-size: 1.85rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .osd-grp { flex: none; font-size: .9rem; color: var(--muted); background: rgba(255,255,255,.08); padding: .15rem .6rem; border-radius: .4rem; }
 .osd-badge.http { flex: none; font-size: .7rem; font-weight: 800; color: var(--accent2); background: rgba(255,176,32,.16); border: 1px solid rgba(255,176,32,.55); padding: .12rem .45rem; border-radius: .3rem; }
+.osd-engine { flex: none; font-size: .72rem; font-weight: 700; color: #a9b8cc; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); padding: .14rem .45rem; border-radius: .3rem; white-space: nowrap; }
 .osd-fav { flex: none; font-size: 1.5rem; color: #3b4b63; }
 .osd-fav.on { color: var(--accent); }
 .osd-clock { margin-left: auto; flex: none; font-size: 1.3rem; font-weight: 800; color: var(--accent2); font-variant-numeric: tabular-nums; }

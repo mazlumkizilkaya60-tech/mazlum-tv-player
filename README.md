@@ -20,6 +20,13 @@ Vestel / Hisense VIDAA Smart TV tarayıcısı için Türkçe canlı TV oynatıc�
 - **Ana ekran:** yön tuşları gezinir, OK açar, `0-9` kanal numarası, KIRMIZI favori, YEŞİL rehber, SARI arama klavyesi, BACK aramayı temizler.
 - **İzlerken:** ▲▼ kanal değiştirir, OK kanal listesini açar, ◀▶ OSD düğmelerini seçer, BACK listeye döner. KIRMIZI favori, YEŞİL rehber, SARI kanal listesi, MAVİ sessiz. `0-9` kanal numarası. 415 oynat, 19 duraklat, 463 oynat/duraklat. PageUp/PageDown önceki/sonraki kanal.
 - **Rehber:** ▲▼ kanal, ◀▶ program, OK kanalı açar, BACK geri.
+- **Oynatıcı motoru:** İzlerken OSD'deki `Oynatıcı` düğmesi ya da `E` tuşu motoru değiştirir: Otomatik → TV (yerleşik) → HLS.js → Otomatik. Tercih cihazda saklanır. OSD başlığında etkin oynatıcı yazar (ör. `Oynatıcı: Oto (TV (yerleşik))`).
+
+## Oynatıcı
+
+- TV ortamında (VIDAA/Hisense) otomatik olarak TV'nin yerleşik HLS oynatıcısı (`video.src = url`) önce denenir; masaüstünde önce HLS.js (MSE) denenir.
+- Oynatma başladıktan sonra 5 saniye içinde kare gelmezse (`videoWidth/Height = 0` ya da hiç kare çizilmezse) uygulama bunu "görüntü yok" sayar ve diğer motoru kendisi dener.
+- İki motor da olmazsa hata kartı açılır; kartta etkin oynatıcı ve `Oynatıcıyı değiştir: TV ↔ HLS.js` düğmesi bulunur.
 
 ## Dosyalar
 
