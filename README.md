@@ -41,4 +41,4 @@ Vestel / Hisense VIDAA Smart TV tarayıcısı için Türkçe canlı TV oynatıc�
 
 ## Not
 
-Bu repodaki `data.js` ve `hls.min.js` birer yönlendiricidir; büyük dosyalar ana yayından (`https://mazlum-tv-player-ugnctz.freebuff.site/`) yüklenir. Bu iki dosyayı ana yayındaki gerçek kopyalarıyla değiştirirseniz GitHub Pages sürümü tamamen bağımsız çalışır. Kod değişikliği gerekmez.
+Bu repodaki `data.js`, `hls.min.js` ve `app.js` birer yönlendiricidir; büyük dosyalar ana yayından (`https://mazlum-tv-player-ugnctz.freebuff.site/`) yüklenir. GitHub Pages her açılışta uygulamanın güncel sürümünü ana yayından alır.
