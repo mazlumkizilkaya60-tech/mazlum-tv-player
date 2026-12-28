@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#070b10">
+<title>Mazlum TV Player</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+
+<!-- ANA EKRAN / KANAL LİSTESİ -->
+<section id="screen-home" class="screen">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">▶</span><span>Mazlum TV</span><span class="brand-sub">Player</span></div>
+    <button id="searchBtn" class="search-btn" type="button" tabindex="-1"><span class="s-ico">ARA</span><span id="searchText">Kanal ara…</span></button>
+    <div class="clock"><span id="clockTime">--:--</span><span id="clockDate"></span></div>
+  </header>
+
+  <div class="home-body">
+    <nav id="sidebar" class="sidebar" aria-label="Gruplar"></nav>
+    <main class="content">
+      <div class="content-head">
+        <h1 id="listTitle">Kanallar</h1>
+        <span id="listCount" class="count"></span>
+      </div>
+      <div id="channelList" class="channel-list"></div>
+      <div id="listEmpty" class="empty hidden"></div>
+    </main>
+  </div>
+
+  <footer class="footer-hints">
+    <span><b>▲▼◀▶</b>Gezin</span>
+    <span><b>OK</b>Aç / Seç</span>
+    <span><b>0-9</b>Kanal numarası</span>
+    <span><b>KIRMIZI</b>Favori</span>
+    <span><b>YEŞİL</b>Rehber</span>
+    <span><b>PGUP/PGDN</b>Sayfa</span>
+    <span class="foot-right" id="footInfo">EPG: EPGshare TR1</span>
+  </footer>
+</section>
+
+<!-- OYNATICI -->
+<section id="screen-player" class="screen hidden">
+  <video id="video" playsinline webkit-playsinline preload="auto"></video>
+
+  <div id="playerLoading" class="player-loading hidden">
+    <span class="spinner big"></span>
+    <span id="playerLoadingText">Bağlanıyor…</span>
+  </div>
+
+  <div id="playerError" class="player-error hidden"></div>
+
+  <div id="osd" class="osd hidden"></div>
+  <div id="osdList" class="osd-list hidden"></div>
+  <div id="numOsd" class="num-osd hidden"></div>
+</section>
+
+<!-- YAYIN AKIŞI / REHBER -->
+<section id="screen-guide" class="screen hidden"></section>
+
+<!-- ARAMA KLAVYESİ -->
+<div id="keyboard" class="keyboard hidden"></div>
+
+<!-- BİLDİRİM -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="hls.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
