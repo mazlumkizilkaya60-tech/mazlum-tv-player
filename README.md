@@ -1,11 +1,13 @@
 # Mazlum TV Player
 
-Vestel / Hisense VIDAA Smart TV tarayıcısı için Türkçe canlı TV oynatıcı. Statik HTML/CSS/JS; kumandayla kullanılır.
+Vestel / Hisense VIDAA Smart TV tarayıcısı için Türkçe canlı TV oynatıcı. Statik HTML/CSS/JS; kumandayla kullanılır. Oynatıcı katmanı FıratFlix TV player düzenini kullanır: video `#videoContainer` içinde, `#videoPlayer` normal akışta, `object-fit: contain`.
 
 ## Yayın adresleri
 
 - GitHub Pages: https://mazlumkizilkaya60-tech.github.io/mazlum-tv-player/
 - Ana yayın: https://mazlum-tv-player-ugnctz.freebuff.site/
+
+Yeni kaynak klasörü: `firat-player/` (eski sürüm `site/` klasöründe yedek olarak durur).
 
 ## TV'ye kurulum (VIDAA)
 
@@ -17,28 +19,30 @@ Vestel / Hisense VIDAA Smart TV tarayıcısı için Türkçe canlı TV oynatıc�
 
 ## Kumanda
 
-- **Ana ekran:** yön tuşları gezinir, OK açar, `0-9` kanal numarası, KIRMIZI favori, YEŞİL rehber, SARI arama klavyesi, BACK aramayı temizler.
-- **İzlerken:** ▲▼ kanal değiştirir, OK kanal listesini açar, ◀▶ OSD düğmelerini seçer, BACK listeye döner. KIRMIZI favori, YEŞİL rehber, SARI kanal listesi, MAVİ sessiz. `0-9` kanal numarası. 415 oynat, 19 duraklat, 463 oynat/duraklat. PageUp/PageDown önceki/sonraki kanal.
-- **Rehber:** ▲▼ kanal, ◀▶ program, OK kanalı açar, BACK geri.
-- **Oynatıcı motoru:** İzlerken OSD'deki `Oynatıcı` düğmesi ya da `E` tuşu motoru değiştirir: Otomatik → TV (yerleşik) → HLS.js → Otomatik. Tercih cihazda saklanır. OSD başlığında etkin oynatıcı yazar (ör. `Oynatıcı: Oto (TV (yerleşik))`).
+- **Ana ekran:** ▲▼◀▶ gezinir, OK açar/seçer. İlk sekme **Tümü** (174 kanal). Sonra gruplar: Kürtçe, Haber, Spor, Çocuk, Müzik, Belgesel & Kültür, Ulusal, Diğer / Yerel. Ayrıca Favoriler, Son İzlenenler, Yayın Akışı, Kanal Ara, Ayarlar.
+- **İzlerken:** ▲▼ veya P+/P- (PageUp/PageDown) kanal değiştirir. OK kanal listesini açar; kanal bilgi kartı ekranın ortasında görünür. ◀▶ OSD düğmelerini seçer. KIRMIZI favori, YEŞİL rehber, SARI kanal listesi, MAVİ sessiz. `0-9` kanal numarası. `E` oynatıcı motorunu değiştirir.
+- **GERİ / BACK:** oynatıcıdan çıkar, kanal listesine / ana ekrana döner. Uygulamadan çıkmaz.
+- **Ayarlar:** "HTTP yayınlara izin ver" (açıkken `http://` kanallar doğrudan denenir, olmazsa HTTPS alternatifi aranır) ve "Oynatıcı motoru" (Otomatik / TV (yerleşik) / HLS.js). Tercihler cihazda saklanır.
 
 ## Oynatıcı
 
-- TV ortamında (VIDAA/Hisense) otomatik olarak TV'nin yerleşik HLS oynatıcısı (`video.src = url`) önce denenir; masaüstünde önce HLS.js (MSE) denenir.
-- Oynatma başladıktan sonra 5 saniye içinde kare gelmezse (`videoWidth/Height = 0` ya da hiç kare çizilmezse) uygulama bunu "görüntü yok" sayar ve diğer motoru kendisi dener.
-- İki motor da olmazsa hata kartı açılır; kartta etkin oynatıcı ve `Oynatıcıyı değiştir: TV ↔ HLS.js` düğmesi bulunur.
+- TV ortamında (VIDAA/Hisense) otomatik olarak TV'nin yerleşik HLS oynatıcısı (`video.src = url`) önce denenir; masaüstünde önce HLS.js denenir.
+- HLS.js yerel dosyadan yüklenir (`hls.min.js`), CDN kullanılmaz. TV ortamında `enableWorker` kapalıdır (düşük RAM'li TV'ler için).
+- Oynatma başladıktan 5 saniye sonra kare gelmezse (`videoWidth/Height = 0`) uygulama bunu "görüntü yok" sayar ve diğer motoru dener.
+- Yükleme ve hata durumunda otomatik yeniden bağlanma vardır. İki motor da olmazsa hata kartı açılır.
+- İleride bulut proxy eklemek için `firat-player/app.js` içindeki `PROXY_PREFIX` değişkenine adres yazmak yeterli (varsayılan boş = doğrudan bağlantı).
 
 ## Dosyalar
 
 | Dosya | Açıklama |
 | --- | --- |
-| `index.html` | Uygulama kabuğu |
-| `style.css` | Koyu tema, TV için ölçekli stiller |
-| `app.js` | Kanal listesi, oynatıcı, EPG rehberi, kumanda tuşları |
+| `index.html` | Uygulama kabuğu (sürüm sorgulu linkler) |
+| `style.css` | Koyu tema, video kapsayıcı düzeni |
+| `app.js` | Kanal listesi, oynatıcı, EPG, kumanda tuşları, ayarlar |
 | `data.js` | 174 kanal + EPG programları (derleme çıktısı) |
 | `hls.min.js` | hls.js 1.5.20 (yerel kopya) |
 | `icon.png` | TV ana ekran simgesi |
 
-## Not
+## Eşitleme
 
-Bu repodaki `data.js`, `hls.min.js` ve `app.js` birer yönlendiricidir; büyük dosyalar ana yayından (`https://mazlum-tv-player-ugnctz.freebuff.site/`) yüklenir. GitHub Pages her açılışta uygulamanın güncel sürümünü ana yayından alır.
+`.github/workflows/sync-player.yml` her push'ta `app.js`, `data.js`, `hls.min.js`, `icon.png` dosyalarını ana yayından indirir ve gerçek kopya olarak repoya yazar. Yönlendirici (stub) dosya yoktur; GitHub Pages de gerçek dosyalarla çalışır.

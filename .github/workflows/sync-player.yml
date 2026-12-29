@@ -1,0 +1,38 @@
+name: Oynatıcı dosyalarını ana yayından eşitle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-player.yml'
+      - 'index.html'
+      - 'style.css'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerçek dosyaları ana yayından indir
+        run: |
+          set -e
+          BASE="https://mazlum-tv-player-ugnctz.freebuff.site"
+          for f in app.js data.js hls.min.js icon.png; do
+            curl -fsSL "$BASE/$f" -o "$f"
+          done
+          ls -l app.js data.js hls.min.js icon.png
+      - name: Commit ve push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js data.js hls.min.js icon.png
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok"
+          else
+            git commit -m "Ana yayındaki gerçek oynatıcı dosyalarını eşitle"
+            git push
+          fi
