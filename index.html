@@ -7,7 +7,7 @@
 <title>Mazlum TV Player</title>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261229-1">
 </head>
 <body data-screen="home">
 
@@ -44,7 +44,9 @@
 
 <!-- OYNATICI -->
 <section id="screen-player" class="screen hidden">
-  <video id="video" playsinline webkit-playsinline preload="auto"></video>
+  <div id="videoContainer">
+    <video id="videoPlayer" playsinline webkit-playsinline preload="auto"></video>
+  </div>
 
   <div id="playerLoading" class="player-loading hidden">
     <span class="spinner big"></span>
@@ -61,6 +63,9 @@
 <!-- YAYIN AKIŞI / REHBER -->
 <section id="screen-guide" class="screen hidden"></section>
 
+<!-- AYARLAR -->
+<section id="screen-settings" class="screen hidden"></section>
+
 <!-- ARAMA KLAVYESİ -->
 <div id="keyboard" class="keyboard hidden"></div>
 
@@ -69,6 +74,6 @@
 
 <script src="hls.min.js"></script>
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261229-1"></script>
 </body>
 </html>
