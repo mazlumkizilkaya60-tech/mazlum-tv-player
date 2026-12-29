@@ -1,79 +1,219 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#070b10">
-<title>Mazlum TV Player</title>
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css?v=20261229-1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Mazlum TV Player</title>
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="bridge.css?v=20261229-1">
+    <link rel="stylesheet" href="player.css?v=6">
+    <script src="hls.js"></script>
 </head>
-<body data-screen="home">
+<body>
 
-<!-- ANA EKRAN / KANAL LİSTESİ -->
-<section id="screen-home" class="screen">
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark">▶</span><span>Mazlum TV</span><span class="brand-sub">Player</span></div>
-    <button id="searchBtn" class="search-btn" type="button" tabindex="-1"><span class="s-ico">ARA</span><span id="searchText">Kanal ara…</span></button>
-    <div class="clock"><span id="clockTime">--:--</span><span id="clockDate"></span></div>
-  </header>
+    <!-- Video Stage -->
+    <div id="videoContainer">
+        <video id="videoPlayer" playsinline webkit-playsinline></video>
+    </div>
 
-  <div class="home-body">
-    <nav id="sidebar" class="sidebar" aria-label="Gruplar"></nav>
-    <main class="content">
-      <div class="content-head">
-        <h1 id="listTitle">Kanallar</h1>
-        <span id="listCount" class="count"></span>
-      </div>
-      <div id="channelList" class="channel-list"></div>
-      <div id="listEmpty" class="empty hidden"></div>
-    </main>
-  </div>
+    <!-- Standby / Waiting Screen (Before video is cast) -->
+    <div id="standbyScreen">
+        <div class="standby-logo-box">
+            <div class="standby-logo">
+                Fırat<span class="logo-flix">Flix</span>
+            </div>
+            <div class="standby-badge">SMART TV ENGINE 2.0</div>
+        </div>
+        <div class="standby-title">Yayın İçin Hazır Bekleniyor</div>
+        <div class="standby-desc">
+            Telefondan dilediğiniz canlı kanal, dizi veya filmi seçip <b>"TV'ye Yansıt"</b> butonuna dokunun.
+        </div>
+        <div class="standby-info-pill" id="standbyInfo">
+            Yerel Ağ Yayını: <b id="tvHostDisplay">http://...</b>
+        </div>
+    </div>
 
-  <footer class="footer-hints">
-    <span><b>▲▼◀▶</b>Gezin</span>
-    <span><b>OK</b>Aç / Seç</span>
-    <span><b>0-9</b>Kanal numarası</span>
-    <span><b>KIRMIZI</b>Favori</span>
-    <span><b>YEŞİL</b>Rehber</span>
-    <span><b>PGUP/PGDN</b>Sayfa</span>
-    <span class="foot-right" id="footInfo">EPG: EPGshare TR1</span>
-  </footer>
-</section>
+    <!-- Autoplay / Unmute Prompt (Remote Friendly) -->
+    <div id="unmutePrompt" class="unmute-prompt hidden">
+        <div class="unmute-card">
+            <div class="unmute-icon-ring">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+            </div>
+            <div class="unmute-text-box">
+                <div class="unmute-title">Sesi Açmak ve Başlatmak İçin</div>
+                <div class="unmute-key-hint">Kumandadan <span class="key-badge-ok">OK</span> Tuşuna Basın</div>
+            </div>
+        </div>
+    </div>
 
-<!-- OYNATICI -->
-<section id="screen-player" class="screen hidden">
-  <div id="videoContainer">
-    <video id="videoPlayer" playsinline webkit-playsinline preload="auto"></video>
-  </div>
+    <!-- OSD (On-Screen Display) -->
+    <div id="osdContainer" class="hidden">
+        
+        <!-- Header -->
+        <div class="osd-header">
+            <div class="header-left">
+                <div class="header-logo">
+                    Fırat<span class="logo-flix">Flix</span>
+                </div>
+                <div class="header-divider">|</div>
+                <div class="header-title-box">
+                    <div class="header-title" id="txtTitle">Film / Kanal Başlığı</div>
+                    <div class="header-subtitle" id="txtSubtitle">FHD • HLS Akışı</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge-tag" id="badgeQuality">1080p</span>
+                <span class="badge-tag live" id="badgeLive" style="display: none;">CANLI</span>
+            </div>
+        </div>
 
-  <div id="playerLoading" class="player-loading hidden">
-    <span class="spinner big"></span>
-    <span id="playerLoadingText">Bağlanıyor…</span>
-  </div>
+        <!-- Center Spinner / Play Status -->
+        <div class="osd-center">
+            <div class="spinner" id="bufferingSpinner"></div>
+            <div class="center-icon" id="centerIcon">▶</div>
+        </div>
 
-  <div id="playerError" class="player-error hidden"></div>
+        <!-- Bottom Controls -->
+        <div class="osd-bottom">
+            <!-- Timeline (Hidden for Live Streams) -->
+            <div class="progress-container" id="timelineContainer">
+                <span class="time-text" id="txtCurrentTime">00:00</span>
+                <div class="progress-track" id="progressTrack">
+                    <div class="progress-buffered" id="progressBuffered"></div>
+                    <div class="progress-played" id="progressPlayed"></div>
+                    <div class="progress-thumb" id="progressThumb"></div>
+                    <div class="seek-preview" id="seekPreview">00:00</div>
+                </div>
+                <span class="time-text total" id="txtDuration">00:00</span>
+            </div>
+        </div>
 
-  <div id="osd" class="osd hidden"></div>
-  <div id="osdList" class="osd-list hidden"></div>
-  <div id="numOsd" class="num-osd hidden"></div>
-</section>
+    </div>
 
-<!-- YAYIN AKIŞI / REHBER -->
-<section id="screen-guide" class="screen hidden"></section>
+    <!-- Next Episode Banner -->
+    <div id="nextEpisodeBanner">
+        <div class="next-title-row">
+            <div class="next-label">Sonraki Bölüm</div>
+            <div class="next-countdown" id="nextCountdownText">10 sn</div>
+        </div>
+        <div class="next-name" id="nextEpisodeName">Bölüm Adı</div>
+        <button class="next-btn" id="btnNextEpisodeNow" tabindex="0">
+            <span>Şimdi Başlat</span>
+            <span>▶</span>
+        </button>
+    </div>
 
-<!-- AYARLAR -->
-<section id="screen-settings" class="screen hidden"></section>
+    <!-- Audio & Subtitles Modal (Remote D-Pad Friendly) -->
+    <div id="tracksModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">Ses ve Altyazı Ayarları</div>
+                <div class="modal-close-hint">[GERİ / BACK] Kapat</div>
+            </div>
+            <div class="modal-columns">
+                <!-- Audio Tracks -->
+                <div class="track-col">
+                    <div class="track-col-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                        <span>Ses / Dublaj</span>
+                    </div>
+                    <div class="track-list" id="audioTrackList">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+                <!-- Subtitle Tracks -->
+                <div class="track-col">
+                    <div class="track-col-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <span>Altyazı</span>
+                    </div>
+                    <div class="track-list" id="subtitleTrackList">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<!-- ARAMA KLAVYESİ -->
-<div id="keyboard" class="keyboard hidden"></div>
+    <!-- Transparent Glassmorphism Side Drawer (Live Channels / Series Episodes) -->
+    <div id="sideDrawer" class="side-drawer hidden">
+        <div class="drawer-header">
+            <div class="drawer-header-left">
+                <span class="drawer-icon" id="drawerIcon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+                        <polyline points="17 2 12 7 7 2"></polyline>
+                    </svg>
+                </span>
+                <div class="drawer-titles">
+                    <div class="drawer-main-title" id="drawerTitle">Kanal Listesi</div>
+                    <div class="drawer-sub-title" id="drawerSubtitle">100 Kanal • [OK] Başlat</div>
+                </div>
+            </div>
+            <div class="drawer-close-badge">[GERİ / BACK] Kapat</div>
+        </div>
 
-<!-- BİLDİRİM -->
-<div id="toast" class="toast hidden"></div>
+        <div class="drawer-filter-bar">
+            <span class="filter-label" id="drawerCategoryLabel">Zapping Listesi</span>
+            <span class="filter-count" id="drawerCountBadge">0 Öğe</span>
+        </div>
 
-<script src="hls.min.js"></script>
-<script src="data.js"></script>
-<script src="app.js?v=20261229-1"></script>
+        <div class="drawer-items-list" id="drawerItemsList" tabindex="-1">
+            <!-- Dynamically populated with channels or episodes -->
+        </div>
+    </div>
+
+    <!-- Fast Zapping Channel Change HUD Banner -->
+    <div id="zappingHud" class="zapping-hud hidden">
+        <div class="zapping-card">
+            <div class="zapping-num-box" id="zapNum">1</div>
+            <div class="zapping-details">
+                <div class="zapping-channel-name" id="zapName">Kanal Adı</div>
+                <div class="zapping-tag">
+                    <span class="live-dot"></span>
+                    <span>CANLI YAYIN</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Direct Remote Numeric Keypad Dial HUD (0 - 9) -->
+    <div id="numericHud" class="numeric-hud hidden">
+        <div class="numeric-card">
+            <span class="numeric-label">KANAL</span>
+            <span class="numeric-number" id="numericDigits">-</span>
+        </div>
+    </div>
+
+    <!-- Mazlum TV Channel Picker (overlay; player.css untouched) -->
+    <div id="channelPicker">
+        <div class="picker-head">
+            <div class="picker-brand">Mazlum <span>TV</span></div>
+            <div class="picker-count" id="pickerCount">Kanal listesi yükleniyor…</div>
+        </div>
+        <div class="picker-tabs" id="pickerTabs"></div>
+        <div class="picker-list" id="pickerList"></div>
+        <div class="picker-foot">
+            <span><b>▲▼</b>Kanal</span>
+            <span><b>◀▶</b>Grup</span>
+            <span><b>OK</b>Aç</span>
+            <span><b>P+ P-</b>Kanal</span>
+            <span><b>GERİ</b>İzlemeye dön</span>
+        </div>
+    </div>
+
+    <script src="player.js?v=6"></script>
+    <script src="bridge.js?v=20261229-1"></script>
 </body>
 </html>
