@@ -27,6 +27,7 @@ jobs:
           unzip -p /tmp/ff.apk assets/tv/hls.js > hls.js
           unzip -p /tmp/ff.apk assets/tv/index.html > /tmp/orig-index.html
           curl -fsSL "https://raw.githubusercontent.com/mazlumkizilkaya60-tech/f-rat/main/mazlum.m3u" -o mazlum.m3u
+          ls -l player.css player.js hls.js /tmp/orig-index.html mazlum.m3u
 
       - name: index.html ve player.js'e kanal seçici köprüsünü ekle
         run: |
@@ -40,27 +41,29 @@ jobs:
               1,
           )
 
-          picker = '''    <!-- Mazlum TV Channel Picker (overlay; player.css untouched) -->
-    <div id="channelPicker">
-        <div class="picker-head">
-            <div class="picker-brand">Mazlum <span>TV</span></div>
-            <div class="picker-count" id="pickerCount">Kanal listesi yükleniyor…</div>
-        </div>
-        <div class="picker-tabs" id="pickerTabs"></div>
-        <div class="picker-list" id="pickerList"></div>
-        <div class="picker-foot">
-            <span><b>▲▼</b>Kanal</span>
-            <span><b>◀▶</b>Grup</span>
-            <span><b>OK</b>Aç</span>
-            <span><b>P+ P-</b>Kanal</span>
-            <span><b>GERİ</b>İzlemeye dön</span>
-        </div>
-    </div>
+          picker = '\n'.join([
+              '    <!-- Mazlum TV Channel Picker (overlay; player.css untouched) -->',
+              '    <div id="channelPicker">',
+              '        <div class="picker-head">',
+              '            <div class="picker-brand">Mazlum <span>TV</span></div>',
+              '            <div class="picker-count" id="pickerCount">Kanal listesi yükleniyor…</div>',
+              '        </div>',
+              '        <div class="picker-tabs" id="pickerTabs"></div>',
+              '        <div class="picker-list" id="pickerList"></div>',
+              '        <div class="picker-foot">',
+              '            <span><b>▲▼</b>Kanal</span>',
+              '            <span><b>◀▶</b>Grup</span>',
+              '            <span><b>OK</b>Aç</span>',
+              '            <span><b>P+ P-</b>Kanal</span>',
+              '            <span><b>GERİ</b>İzlemeye dön</span>',
+              '        </div>',
+              '    </div>',
+              '',
+          ])
 
-'''
           needle = '    <script src="player.js?v=6"></script>'
           assert needle in s
-          s = s.replace(needle, picker + needle + '\n    <script src="bridge.js?v=20261229-1"></script>', 1)
+          s = s.replace(needle, picker + '\n' + needle + '\n    <script src="bridge.js?v=20261229-1"></script>', 1)
           Path('index.html').write_text(s, encoding='utf-8')
 
           p = Path('player.js')
