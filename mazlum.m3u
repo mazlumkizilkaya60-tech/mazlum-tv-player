@@ -1,4 +1,6 @@
 #EXTM3U
+#EXTINF:-1 group-title="Test",DENEME
+http://51.38.111.156:80/live/play/ZDBsVE1tZ3JiMWxrTDJWUWFrZ3JaM0pUUzJSMFNWaGxZbTByT1hKc1VHUTJOemgxVkd4SVpYZEhZejA9/464281
 #EXTINF:-1 group-title="Kürtçe",TRT Kurdî
 https://tv-trtkurdi.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 group-title="Kürtçe",Rudaw TV
