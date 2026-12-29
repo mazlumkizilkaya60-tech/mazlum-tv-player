@@ -1,0 +1,88 @@
+name: FıratFlix TV oynatıcıyı kur
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bridge.js'
+      - 'bridge.css'
+      - '.github/workflows/build-flix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: APK'dan orijinal TV dosyalarını ve M3U listesini çıkar
+        run: |
+          set -e
+          curl -fsSL "https://raw.githubusercontent.com/mazlumkizilkaya60-tech/f-rat/main/F%C4%B1ratFlix_1.0.0.apk" -o /tmp/ff.apk
+          unzip -p /tmp/ff.apk assets/tv/player.css > player.css
+          unzip -p /tmp/ff.apk assets/tv/player.js > player.js
+          unzip -p /tmp/ff.apk assets/tv/hls.js > hls.js
+          unzip -p /tmp/ff.apk assets/tv/index.html > /tmp/orig-index.html
+          curl -fsSL "https://raw.githubusercontent.com/mazlumkizilkaya60-tech/f-rat/main/mazlum.m3u" -o mazlum.m3u
+
+      - name: index.html ve player.js'e kanal seçici köprüsünü ekle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          s = Path('/tmp/orig-index.html').read_text(encoding='utf-8')
+          s = s.replace(
+              '<title>FıratFlix Smart TV Player</title>',
+              '<title>Mazlum TV Player</title>\n    <link rel="icon" href="icon.png">\n    <link rel="stylesheet" href="bridge.css?v=20261229-1">',
+              1,
+          )
+
+          picker = '''    <!-- Mazlum TV Channel Picker (overlay; player.css untouched) -->
+    <div id="channelPicker">
+        <div class="picker-head">
+            <div class="picker-brand">Mazlum <span>TV</span></div>
+            <div class="picker-count" id="pickerCount">Kanal listesi yükleniyor…</div>
+        </div>
+        <div class="picker-tabs" id="pickerTabs"></div>
+        <div class="picker-list" id="pickerList"></div>
+        <div class="picker-foot">
+            <span><b>▲▼</b>Kanal</span>
+            <span><b>◀▶</b>Grup</span>
+            <span><b>OK</b>Aç</span>
+            <span><b>P+ P-</b>Kanal</span>
+            <span><b>GERİ</b>İzlemeye dön</span>
+        </div>
+    </div>
+
+'''
+          needle = '    <script src="player.js?v=6"></script>'
+          assert needle in s
+          s = s.replace(needle, picker + needle + '\n    <script src="bridge.js?v=20261229-1"></script>', 1)
+          Path('index.html').write_text(s, encoding='utf-8')
+
+          p = Path('player.js')
+          js = p.read_text(encoding='utf-8')
+          needle = '    // Start Everything\n    checkUrlParams();'
+          assert needle in js
+          js = js.replace(
+              needle,
+              '    // Mazlum TV: expose channel starter for the picker bridge (no other logic changed)\n    window.FlixTv = { initPlayer: initPlayer };\n\n' + needle,
+              1,
+          )
+          p.write_text(js, encoding='utf-8')
+          PY
+
+      - name: Commit ve push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html player.css player.js hls.js mazlum.m3u
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok"
+          else
+            git commit -m "FıratFlix orijinal TV oynatıcı + Mazlum M3U kanal seçici"
+            git push
+          fi
