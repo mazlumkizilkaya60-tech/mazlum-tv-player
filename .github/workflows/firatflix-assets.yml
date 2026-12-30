@@ -1,0 +1,56 @@
+name: FıratFlix yerel varlıklar
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/firatflix-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: hls.js 1.5.20 dosyasını firatflix/vendor klasörüne indir
+        run: |
+          set -e
+          mkdir -p firatflix/vendor firatflix/js firatflix/css
+          curl -fsSL "https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js" -o firatflix/vendor/hls.min.js
+          ls -l firatflix/vendor/hls.min.js
+
+      - name: Varsayılan mazlum-tv.m3u listesini oluştur (Test girdisi çıkarılır, 174 kanal)
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          src = Path('mazlum.m3u').read_text(encoding='utf-8')
+          lines = src.splitlines(keepends=True)
+          out = []
+          i = 0
+          while i < len(lines):
+              if 'group-title="Test"' in lines[i]:
+                  i += 2
+                  continue
+              out.append(lines[i])
+              i += 1
+          data = ''.join(out)
+          Path('firatflix/mazlum-tv.m3u').write_text(data, encoding='utf-8')
+          print('kanal sayisi:', data.count('#EXTINF'), 'boyut:', len(data.encode()))
+          PY
+
+      - name: Commit ve push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add firatflix/vendor/hls.min.js firatflix/mazlum-tv.m3u
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok"
+          else
+            git commit -m "FıratFlix: yerel hls.js ve varsayılan M3U listesi"
+            git push
+          fi
